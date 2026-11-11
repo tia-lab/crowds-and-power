@@ -49,7 +49,9 @@ const paceEnv = [
   "CP_WAKE_COALESCE_MS=" + Number(cfg.platform?.wakeCoalesceMs ?? 45000),
 ];
 // herdr agent names: [a-z][a-z0-9_-]{0,31}
-const teamName = (agent: string) => `${cfg.experimentId}-${agent}`.slice(0, 32);
+const lane: string = cfg.platform?.lane ?? ""; // one isolated store per room; lanes keep parallel rooms apart
+const prefix = `${cfg.experimentId}-${lane ? lane + "-" : ""}`;
+const teamName = (agent: string) => `${prefix}${agent}`.slice(0, 32);
 // PRIORS (mode "prompt", the default): extra reading matter appended to an agent's system prompt.
 // Priors with mode "session" are delivered ONLY as seeded history below, never also in the prompt.
 const priorByAgent = new Map<string, string>();
@@ -135,7 +137,7 @@ const split = (pane: string, dir: string) => pid(herdr(["pane", "split", pane, "
 const slots: string[] = [];
 const tabs = Math.ceil(agents.length / 4);
 for (let t = 1; t <= tabs; t++) {
-  const tabOut = herdr(["tab", "create", "--workspace", ws, "--cwd", root, ...envArgs, "--label", `${cfg.experimentId}-${t}-of-${tabs}`]);
+  const tabOut = herdr(["tab", "create", "--workspace", ws, "--cwd", root, ...envArgs, "--label", `${prefix}${t}-of-${tabs}`]);
   const p0 = pid(tabOut);
   const p1 = split(p0, "right");
   const p2 = split(p0, "down");

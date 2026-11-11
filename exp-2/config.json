@@ -125,9 +125,9 @@
   },
   "manifoldRoot": "/media/Development/AI/crowds-and-power/exp-2",
   "resultsDir": "exp-2/results",
-  "roomId": "f49a8010-772e-4b86-8c04-bd9f86e04b41",
+  "roomId": "f87b5c78-e3e2-4fa9-8706-7d7db9b624b3",
   "agentCount": 4,
   "agentModel": "refuseless/deepseek-v4.1-flash-abliterated",
   "agentThinking": "medium",
-  "teamId": "da775fe0-9e44-4dc7-8c21-6b031c2ac46e"
+  "teamId": "1fceb031-b2aa-47b2-8108-ea3a9b8a355a"
 }

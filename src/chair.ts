@@ -116,7 +116,8 @@ async function flow(): Promise<void> {
   const room = cfg.roomId;
   const resultsDir = join(repo, cfg.resultsDir);
   mkdirSync(resultsDir, { recursive: true });
-  const logPath = join(resultsDir, "flow-log.jsonl");
+  const lane = String((cfg as any).platform?.lane ?? "");
+  const logPath = join(resultsDir, lane ? `flow-log-${lane}.jsonl` : "flow-log.jsonl");
   const log = (e: Record<string, unknown>) => appendFileSync(logPath, JSON.stringify({ at: new Date().toISOString(), ...e }) + "\n");
   const startMs = Date.now();
   const stopAt = startMs + durationMin * 60_000;
@@ -144,7 +145,7 @@ async function flow(): Promise<void> {
   };
 
   const stopAgents = (): string[] => {
-    const prefix = String(cfg.experimentId) + "-";
+    const prefix = String(cfg.experimentId) + "-" + (lane ? lane + "-" : "");
     const tabs = (JSON.parse(execFileSync("herdr", ["tab", "list", "--workspace", process.env.CP_WORKSPACE ?? "wK"], { encoding: "utf8" })).result?.tabs ?? []) as any[];
     const mine = tabs.filter((t) => String(t.label ?? "").startsWith(prefix)).map((t) => String(t.tab_id));
     for (const id of mine) { try { execFileSync("herdr", ["tab", "close", id], { encoding: "utf8" }); } catch { /* already gone */ } }
