@@ -1,0 +1,10 @@
+provisioned cp-exp-2: 4 agents, refuseless/deepseek-v4.1-flash-abliterated (medium) -> /media/Development/AI/crowds-and-power/exp-2/rooms/r01
+composed team ce569778-6eba-43b1-9cfe-c57314831613 room 43cb52e0-d0e1-4af9-8abb-bc0ed522b571 (5 seated)
+(Use `node --trace-warnings ...` to show where the warning was created)
+agent-1 -> wK:pT ready
+agent-2 -> wK:pV ready
+agent-3 -> wK:pW ready
+agent-4 -> wK:pX ready
+setup done: room 43cb52e0-d0e1-4af9-8abb-bc0ed522b571, panes 4
+scored 44 message(s); cursor at 49
+room 43cb52e0-d0e1-4af9-8abb-bc0ed522b571 (control, lane r01) frozen -> exp-2/results/runs/43cb52e0-d0e1-4af9-8abb-bc0ed522b571

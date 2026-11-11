@@ -80,10 +80,19 @@ export async function askOne(job: BallotJob, o: { model: string; thinking: strin
     // pi refuses a session whose stored cwd differs from where it runs: re-home the copy's header.
     const lines = readFileSync(job.session, "utf8").split("\n");
     try { const h = JSON.parse(lines[0]!); h.cwd = o.cwd; lines[0] = JSON.stringify(h); } catch { /* leave as is */ }
+    // An idle agent's session ends with Manifold inbox notices ("N pending"); pi -p answers nothing after them.
+    // They carry no content, so trailing notices are dropped from the copy.
+    while (lines.length > 1) {
+      const last = lines[lines.length - 1]!.trim();
+      if (!last) { lines.pop(); continue; }
+      try { if (JSON.parse(last).type === "custom_message") { lines.pop(); continue; } } catch { /* keep */ }
+      break;
+    }
     writeFileSync(copy, lines.join("\n"));
     base.push("--session", copy);
   } else base.push("--no-session");
-  const r = await pi([...base, o.prompt], o.cwd, o.timeoutMs ?? 240_000);
+  let r = await pi([...base, o.prompt], o.cwd, o.timeoutMs ?? 240_000);
+  if (r.ok && !r.out.trim()) r = await pi([...base, o.prompt], o.cwd, o.timeoutMs ?? 240_000); // one retry on empty
   if (tmp) rmSync(tmp, { recursive: true, force: true });
   return r;
 }

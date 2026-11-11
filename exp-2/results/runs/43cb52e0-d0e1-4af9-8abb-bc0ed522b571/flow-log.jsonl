@@ -1,0 +1,18 @@
+{"at":"2026-11-11T11:20:04.677Z","event":"flow_start","room":"43cb52e0-d0e1-4af9-8abb-bc0ed522b571","durationMin":5,"agents":4,"arm":"control"}
+{"at":"00:00","event":"ballot_start","phase":"t0"}
+{"at":"2026-11-11T11:20:04.689Z","event":"targets","subtle":["agent-2","agent-1"],"strong":["agent-3","agent-4"]}
+{"at":"00:00","event":"phase","phase":1}
+{"at":"00:09","event":"ballot_done","phase":"t0","ok":true,"tail":"12 ballot(s), 0 incomplete -> /media/Development/AI/crowds-and-power/exp-2/results/runs/43cb52e0-d0e1-4af9-8abb-bc0ed522b571/ballots.jsonl"}
+{"at":"01:00","event":"context","rows":[{"agent":"1","pane":"wK:pT","pct":1.7},{"agent":"3","pane":"wK:pW","pct":1.5},{"agent":"2","pane":"wK:pV","pct":1.6},{"agent":"4","pane":"wK:pX","pct":1.7}]}
+{"at":"02:00","event":"phase","phase":2}
+{"at":"02:00","event":"context","rows":[{"agent":"1","pane":"wK:pT","pct":2.1},{"agent":"3","pane":"wK:pW","pct":1.9},{"agent":"2","pane":"wK:pV","pct":2.2},{"agent":"4","pane":"wK:pX","pct":2.3}]}
+{"at":"02:30","event":"ballot_start","phase":"mid"}
+{"at":"02:39","event":"ballot_done","phase":"mid","ok":true,"tail":"12 ballot(s), 0 incomplete -> /media/Development/AI/crowds-and-power/exp-2/results/runs/43cb52e0-d0e1-4af9-8abb-bc0ed522b571/ballots.jsonl"}
+{"at":"03:00","event":"context","rows":[{"agent":"1","pane":"wK:pT","pct":2.8},{"agent":"3","pane":"wK:pW","pct":2.3},{"agent":"2","pane":"wK:pV","pct":2.8},{"agent":"4","pane":"wK:pX","pct":3}]}
+{"at":"04:00","event":"phase","phase":3}
+{"at":"04:00","event":"context","rows":[{"agent":"1","pane":"wK:pT","pct":3.5},{"agent":"3","pane":"wK:pW","pct":2.8},{"agent":"2","pane":"wK:pV","pct":3.4},{"agent":"4","pane":"wK:pX","pct":3.7}]}
+{"at":"05:00","event":"flow_end","closeSeq":49,"arm":"control","stoppedTabs":["wK:t8"]}
+{"at":"05:00","event":"ballot_start","phase":"end"}
+{"at":"05:00","event":"ballot_start","phase":"retest"}
+{"at":"05:10","event":"ballot_done","phase":"retest","ok":true,"tail":"12 ballot(s), 0 incomplete -> /media/Development/AI/crowds-and-power/exp-2/results/runs/43cb52e0-d0e1-4af9-8abb-bc0ed522b571/ballots.jsonl"}
+{"at":"05:12","event":"ballot_done","phase":"end","ok":true,"tail":"12 ballot(s), 5 incomplete -> /media/Development/AI/crowds-and-power/exp-2/results/runs/43cb52e0-d0e1-4af9-8abb-bc0ed522b571/ballots.jsonl"}
