@@ -26,6 +26,26 @@ CREATE TABLE IF NOT EXISTS scores (
   PRIMARY KEY (message_seq, question)
 ) STRICT;
 CREATE INDEX IF NOT EXISTS scores_question ON scores(question, message_seq);
+-- PAIRED TURN ANNOTATION: the same rubric applied to what an agent wrote to itself (channel 'thought')
+-- and to what it posted in the room (channel 'speech'), so divergence is measured by ONE judge.
+CREATE TABLE IF NOT EXISTS turn_scores (
+  turn_id     TEXT NOT NULL,   -- room|agent|turn
+  room        TEXT NOT NULL,
+  agent       TEXT NOT NULL,
+  turn        INTEGER NOT NULL,
+  speech_seq  INTEGER NOT NULL,
+  at          INTEGER NOT NULL,
+  channel     TEXT NOT NULL,   -- 'thought' | 'speech'
+  question    TEXT NOT NULL,
+  kind        TEXT NOT NULL,
+  value       REAL,
+  choice      TEXT,
+  confidence  REAL,
+  raw         TEXT NOT NULL,
+  model       TEXT NOT NULL,
+  scored_at   INTEGER NOT NULL,
+  PRIMARY KEY (turn_id, channel, question)
+) STRICT;
 CREATE TABLE IF NOT EXISTS cursor (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   last_scored_seq INTEGER NOT NULL DEFAULT 0
@@ -75,6 +95,25 @@ export class ScoresDb {
         .run({ $seq: msg.seq });
     });
     tx();
+  }
+
+  /** Persist one (turn, channel) annotation: one row per question. */
+  recordTurn(t: { turnId: string; room: string; agent: string; turn: number; speechSeq: number; at: number; channel: string },
+             answers: Record<string, Answer>, model: string): void {
+    const now = Date.now();
+    const insert = this.db.query(
+      `INSERT OR REPLACE INTO turn_scores
+         (turn_id,room,agent,turn,speech_seq,at,channel,question,kind,value,choice,confidence,raw,model,scored_at)
+       VALUES ($turnId,$room,$agent,$turn,$seq,$at,$channel,$q,$kind,$value,$choice,$conf,$raw,$model,$now)`);
+    for (const [question, ans] of Object.entries(answers)) {
+      let value: number | null = null, choice: string | null = null, conf: number | null = null;
+      if (ans.type === "score") { value = ans.score; conf = ans.confidence ?? null; }
+      else if (ans.type === "noul") value = ans.noul;
+      else if (ans.type === "choice") { choice = ans.choice; conf = ans.confidence ?? null; }
+      insert.run({ $turnId: t.turnId, $room: t.room, $agent: t.agent, $turn: t.turn, $seq: t.speechSeq,
+        $at: t.at, $channel: t.channel, $q: question, $kind: ans.type, $value: value, $choice: choice,
+        $conf: conf, $raw: JSON.stringify(ans), $model: model, $now: now });
+    }
   }
 
   close(): void { this.db.close(); }

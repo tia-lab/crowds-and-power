@@ -27,6 +27,7 @@ ROOM=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1
 mkdir -p "$EXP/logs"
 node src/chair.ts flow "$CFG" > "$EXP/logs/chair-$LANE.log" 2>&1
 bun src/jev-scorer.ts "$CFG" batch
+bun src/pair-scorer.ts "$CFG"      # same judge on thought + speech, per turn
 D="$EXP/results/runs/$ROOM"; mkdir -p "$D"
 sqlite3 "$RD/.pi/manifold/state/manifold.sqlite" ".backup $D/manifold.sqlite"
 sqlite3 "$D/scores.sqlite" "PRAGMA wal_checkpoint(TRUNCATE);" >/dev/null; rm -f "$D"/scores.sqlite-wal "$D"/scores.sqlite-shm
