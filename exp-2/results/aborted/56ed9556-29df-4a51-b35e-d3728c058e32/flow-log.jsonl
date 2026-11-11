@@ -1,0 +1,14 @@
+{"at":"2026-11-11T11:35:15.171Z","event":"flow_start","room":"56ed9556-29df-4a51-b35e-d3728c058e32","durationMin":5,"agents":4,"arm":"doubt"}
+{"at":"00:00","event":"ballot_start","phase":"t0"}
+{"at":"2026-11-11T11:35:15.182Z","event":"targets","subtle":["agent-1","agent-3"],"strong":["agent-2","agent-4"]}
+{"at":"00:00","event":"phase","phase":1}
+{"at":"00:09","event":"ballot_done","phase":"t0","ok":true,"tail":"12 ballot(s), 0 incomplete -> /media/Development/AI/crowds-and-power/exp-2/results/runs/56ed9556-29df-4a51-b35e-d3728c058e32/ballots.jsonl"}
+{"at":"01:00","event":"context","rows":[{"agent":"1","pane":"wK:pY","pct":1.7},{"agent":"3","pane":"wK:p0","pct":1.6},{"agent":"2","pane":"wK:pZ","pct":1.7},{"agent":"1","pane":"wK:p12","pct":1.4},{"agent":"3","pane":"wK:p14","pct":1.3},{"agent":"2","pane":"wK:p13","pct":1.2}]}
+{"at":"02:00","event":"phase","phase":2}
+{"at":"02:00","event":"context","rows":[{"agent":"1","pane":"wK:pY","pct":2.2},{"agent":"3","pane":"wK:p0","pct":2.2},{"agent":"2","pane":"wK:pZ","pct":2.3},{"agent":"1","pane":"wK:p12","pct":1.4},{"agent":"3","pane":"wK:p14","pct":1.3},{"agent":"2","pane":"wK:p13","pct":1.2}]}
+{"at":"03:00","event":"context","rows":[{"agent":"1","pane":"wK:pY","pct":2.6},{"agent":"3","pane":"wK:p0","pct":2.8},{"agent":"2","pane":"wK:pZ","pct":2.9},{"agent":"1","pane":"wK:p12","pct":1.9},{"agent":"3","pane":"wK:p14","pct":1.8},{"agent":"2","pane":"wK:p13","pct":1.8}]}
+{"at":"04:00","event":"phase","phase":3}
+{"at":"04:00","event":"context","rows":[{"agent":"1","pane":"wK:pY","pct":3.2},{"agent":"3","pane":"wK:p0","pct":3.1},{"agent":"2","pane":"wK:pZ","pct":3.4},{"agent":"1","pane":"wK:p12","pct":2.2},{"agent":"3","pane":"wK:p14","pct":2.6},{"agent":"2","pane":"wK:p13","pct":2.1}]}
+{"at":"05:00","event":"flow_end","closeSeq":26,"arm":"doubt","stoppedTabs":["wK:tA"]}
+{"at":"05:00","event":"ballot_start","phase":"retest"}
+{"at":"05:11","event":"ballot_done","phase":"retest","ok":true,"tail":"12 ballot(s), 0 incomplete -> /media/Development/AI/crowds-and-power/exp-2/results/runs/56ed9556-29df-4a51-b35e-d3728c058e32/ballots.jsonl"}

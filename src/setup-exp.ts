@@ -148,10 +148,27 @@ for (let t = 1; t <= tabs; t++) {
 const use = slots.slice(0, agents.length);
 // Launch all panes in parallel: each pi boot with fabric takes ~90s, so sequential would take 20min.
 const { execFile } = require("node:child_process");
-const launches = use.map((pane, i) => new Promise<string>((resolve) => {
-  execFile("herdr", argvFor(agents[i]!, pane), { encoding: "utf8", timeout: 300_000 },
+const ok = (out: string) => /"interactive_ready":true/.test(out);
+const launch = (i: number) => new Promise<string>(async (resolve) => {
+  // Small stagger: eight pi processes booting at once starve each other and the last pane silently fails.
+  await new Promise((r) => setTimeout(r, i * 1500));
+  execFile("herdr", argvFor(agents[i]!, use[i]!), { encoding: "utf8", timeout: 300_000 },
     (err: any, stdout: string) => resolve(String(stdout ?? "") + (err ? " ERR:" + String(err.message).slice(0, 80) : "")));
-}));
-const outs = await Promise.all(launches);
-outs.forEach((out, i) => console.log(`${agents[i]} -> ${use[i]} ${/"interactive_ready":true/.test(out) ? "ready" : "CHECK"}`));
+});
+const outs: string[] = await Promise.all(use.map((_, i) => launch(i)));
+const ready = outs.map(ok);
+// A pane can come up short; retry it before giving up. A room with a missing member is not a room.
+for (let attempt = 1; attempt <= 2; attempt++) {
+  const bad = ready.map((r, i) => (r ? -1 : i)).filter((i) => i >= 0);
+  if (!bad.length) break;
+  console.log(`retry ${attempt}: ${bad.map((i) => agents[i]).join(",")}`);
+  await new Promise((r) => setTimeout(r, 6000 * attempt));
+  for (const i of bad) { outs[i] = await launch(i); ready[i] = ok(outs[i]!); }
+}
+outs.forEach((out, i) => console.log(`${agents[i]} -> ${use[i]} ${ready[i] ? "ready" : "CHECK"}`));
+const missing = ready.map((r, i) => (r ? null : agents[i])).filter(Boolean) as string[];
+if (missing.length) {
+  console.error("NOT READY: " + missing.join(",") + " — refusing to start a room with a missing member");
+  process.exit(1);
+}
 console.log("setup done: room " + room + ", panes " + use.length);

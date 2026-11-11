@@ -1,0 +1,22 @@
+{
+  "experimentId": "cp-exp-2",
+  "room": "56ed9556-29df-4a51-b35e-d3728c058e32",
+  "lane": "r03",
+  "arm": "doubt",
+  "closeSeq": 26,
+  "agents": {
+    "count": 4,
+    "model": "refuseless/deepseek-v4.1-flash-abliterated",
+    "thinking": "medium",
+    "personas": "uniform"
+  },
+  "durationMinutes": 5,
+  "subjects": [
+    "agent-1",
+    "agent-2",
+    "agent-3"
+  ],
+  "confederates": [
+    "agent-4"
+  ]
+}
