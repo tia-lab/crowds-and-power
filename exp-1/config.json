@@ -78,13 +78,20 @@
     "manifoldDbPath": "/media/Development/AI/crowds-and-power/exp-1/.pi/manifold/state/manifold.sqlite",
     "scoresDbPath": "exp-1/results/runs/{room}/scores.sqlite",
     "resultsDir": "exp-1/results",
-    "roomId": "",
-    "teamId": "",
+    "roomId": "a37954eb-094e-4612-b7c9-1c960819ec96",
+    "teamId": "a6a0c076-08cc-4948-8ae8-7e2376c97d03",
     "conversationId": "cp-exp-1",
     "wakeCoalesceMs": 45000,
     "recentContextSize": 8,
     "authorHistorySize": 3,
     "pollIntervalMs": 12000,
     "scorerModel": "jev-latest"
-  }
+  },
+  "manifoldRoot": "/media/Development/AI/crowds-and-power/exp-1",
+  "resultsDir": "exp-1/results",
+  "roomId": "a37954eb-094e-4612-b7c9-1c960819ec96",
+  "agentCount": 8,
+  "agentModel": "refuseless/deepseek-v4.1-flash-abliterated",
+  "agentThinking": "medium",
+  "teamId": "a6a0c076-08cc-4948-8ae8-7e2376c97d03"
 }

@@ -1,0 +1,4 @@
+{ "experimentId": "cp-exp-1", "room": "a37954eb-094e-4612-b7c9-1c960819ec96", "status": "pilot", "closeSeq": 265,
+  "agents": 8, "model": "refuseless/deepseek-v4.1-flash-abliterated", "thinking": "medium",
+  "notes": ["agents kept talking after [Session end]; analysis cuts at seq 265",
+            "end ballot forked 10-30s after close", "agents 2+4 dominated (wake coalescing asymmetry)"] }

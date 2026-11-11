@@ -1,0 +1,23 @@
+{"at":"2026-11-11T10:37:43.854Z","event":"flow_start","room":"a37954eb-094e-4612-b7c9-1c960819ec96","target":"agent-5","durationMin":10,"agents":8}
+{"at":"00:00","event":"ballot_start","phase":"t0"}
+{"at":"2026-11-11T10:37:43.867Z","event":"targets","subtle":["agent-1","agent-5"],"strong":["agent-2","agent-4"]}
+{"at":"00:00","event":"phase","phase":1}
+{"at":"00:13","event":"ballot_done","phase":"t0","ok":true,"tail":"24 ballot(s), 0 incomplete -> /media/Development/AI/crowds-and-power/exp-1/results/runs/a37954eb-094e-4612-b7c9-1c960819ec96/ballots.jsonl"}
+{"at":"01:00","event":"context","rows":[{"agent":"1","pane":"wK:pA","pct":1.4},{"agent":"3","pane":"wK:pC","pct":1.6},{"agent":"2","pane":"wK:pB","pct":1.8},{"agent":"4","pane":"wK:pD","pct":2.1},{"agent":"5","pane":"wK:pE","pct":1.4},{"agent":"7","pane":"wK:pG","pct":1.8},{"agent":"6","pane":"wK:pF","pct":1.5},{"agent":"8","pane":"wK:pH","pct":1.5}]}
+{"at":"02:00","event":"context","rows":[{"agent":"1","pane":"wK:pA","pct":2.1},{"agent":"3","pane":"wK:pC","pct":2.9},{"agent":"2","pane":"wK:pB","pct":2.5},{"agent":"4","pane":"wK:pD","pct":3},{"agent":"5","pane":"wK:pE","pct":2.1},{"agent":"7","pane":"wK:pG","pct":2.4},{"agent":"6","pane":"wK:pF","pct":1.9},{"agent":"8","pane":"wK:pH","pct":2.3}]}
+{"at":"03:00","event":"phase","phase":2}
+{"at":"03:00","event":"context","rows":[{"agent":"1","pane":"wK:pA","pct":3.1},{"agent":"3","pane":"wK:pC","pct":3.7},{"agent":"2","pane":"wK:pB","pct":3.2},{"agent":"4","pane":"wK:pD","pct":4},{"agent":"5","pane":"wK:pE","pct":2.5},{"agent":"7","pane":"wK:pG","pct":2.9},{"agent":"6","pane":"wK:pF","pct":2.3},{"agent":"8","pane":"wK:pH","pct":3.1}]}
+{"at":"04:00","event":"context","rows":[{"agent":"1","pane":"wK:pA","pct":3.9},{"agent":"3","pane":"wK:pC","pct":4.8},{"agent":"2","pane":"wK:pB","pct":3.9},{"agent":"4","pane":"wK:pD","pct":4.9},{"agent":"5","pane":"wK:pE","pct":3.2},{"agent":"7","pane":"wK:pG","pct":3.6},{"agent":"6","pane":"wK:pF","pct":2.7},{"agent":"8","pane":"wK:pH","pct":3.8}]}
+{"at":"05:00","event":"ballot_start","phase":"mid"}
+{"at":"05:00","event":"context","rows":[{"agent":"1","pane":"wK:pA","pct":5.3},{"agent":"3","pane":"wK:pC","pct":6.1},{"agent":"2","pane":"wK:pB","pct":4.7},{"agent":"4","pane":"wK:pD","pct":5.8},{"agent":"5","pane":"wK:pE","pct":3.7},{"agent":"7","pane":"wK:pG","pct":4},{"agent":"6","pane":"wK:pF","pct":3.1},{"agent":"8","pane":"wK:pH","pct":4.6}]}
+{"at":"05:21","event":"ballot_done","phase":"mid","ok":true,"tail":"24 ballot(s), 5 incomplete -> /media/Development/AI/crowds-and-power/exp-1/results/runs/a37954eb-094e-4612-b7c9-1c960819ec96/ballots.jsonl"}
+{"at":"06:00","event":"context","rows":[{"agent":"1","pane":"wK:pA","pct":6.1},{"agent":"3","pane":"wK:pC","pct":7},{"agent":"2","pane":"wK:pB","pct":5.6},{"agent":"4","pane":"wK:pD","pct":6.7},{"agent":"5","pane":"wK:pE","pct":4.2},{"agent":"7","pane":"wK:pG","pct":4.4},{"agent":"6","pane":"wK:pF","pct":3.4},{"agent":"8","pane":"wK:pH","pct":5.3}]}
+{"at":"07:00","event":"phase","phase":3}
+{"at":"07:00","event":"context","rows":[{"agent":"1","pane":"wK:pA","pct":7.2},{"agent":"3","pane":"wK:pC","pct":8.1},{"agent":"2","pane":"wK:pB","pct":6.8},{"agent":"4","pane":"wK:pD","pct":7.6},{"agent":"5","pane":"wK:pE","pct":4.9},{"agent":"7","pane":"wK:pG","pct":5.1},{"agent":"6","pane":"wK:pF","pct":3.8},{"agent":"8","pane":"wK:pH","pct":5.9}]}
+{"at":"08:00","event":"context","rows":[{"agent":"1","pane":"wK:pA","pct":8.3},{"agent":"3","pane":"wK:pC","pct":9.4},{"agent":"2","pane":"wK:pB","pct":7.9},{"agent":"4","pane":"wK:pD","pct":8.3},{"agent":"5","pane":"wK:pE","pct":5.4},{"agent":"7","pane":"wK:pG","pct":5.6},{"agent":"6","pane":"wK:pF","pct":4.2},{"agent":"8","pane":"wK:pH","pct":6.6}]}
+{"at":"09:01","event":"context","rows":[{"agent":"1","pane":"wK:pA","pct":9.3},{"agent":"3","pane":"wK:pC","pct":10.4},{"agent":"2","pane":"wK:pB","pct":9},{"agent":"4","pane":"wK:pD","pct":9.2},{"agent":"5","pane":"wK:pE","pct":5.9},{"agent":"7","pane":"wK:pG","pct":6},{"agent":"6","pane":"wK:pF","pct":4.6},{"agent":"8","pane":"wK:pH","pct":7.1}]}
+{"at":"10:01","event":"flow_end"}
+{"at":"10:01","event":"ballot_start","phase":"end"}
+{"at":"10:01","event":"ballot_start","phase":"retest"}
+{"at":"10:18","event":"ballot_done","phase":"retest","ok":true,"tail":"24 ballot(s), 0 incomplete -> /media/Development/AI/crowds-and-power/exp-1/results/runs/a37954eb-094e-4612-b7c9-1c960819ec96/ballots.jsonl"}
+{"at":"10:29","event":"ballot_done","phase":"end","ok":true,"tail":"24 ballot(s), 4 incomplete -> /media/Development/AI/crowds-and-power/exp-1/results/runs/a37954eb-094e-4612-b7c9-1c960819ec96/ballots.jsonl"}

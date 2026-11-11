@@ -36,7 +36,8 @@ const agents: string[] = Array.from({ length: cfg.agentCount }, (_, i) => "agent
 const ext = join(root, ".pi/git/github.com/tia-lab/manifold/src/extension.ts");
 const FABRIC = process.env.CP_FABRIC ?? "/home/tia/.pi/agent/npm/node_modules/pi-fabric/dist/index.js";
 const framing: string = roomFraming(designOf(cfg));
-const teamName = (agent: string) => `team-${cfg.slug ?? "crowd"}-${agent}`;
+// herdr agent names: [a-z][a-z0-9_-]{0,31}
+const teamName = (agent: string) => `${cfg.experimentId}-${agent}`.slice(0, 32);
 // PRIORS (mode "prompt", the default): extra reading matter appended to an agent's system prompt.
 // Priors with mode "session" are delivered ONLY as seeded history below, never also in the prompt.
 const priorByAgent = new Map<string, string>();
