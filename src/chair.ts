@@ -215,7 +215,7 @@ async function flow(): Promise<void> {
         }
       }
     }
-    while (ballotDue.length && min >= ballotDue[0]!) { ballotDue.shift(); runBallot("mid"); }
+    while (ballotDue.length && min >= ballotDue[0]!) { ballotDue.shift(); if ((cfg as any).ballot?.forks === true) runBallot("mid"); }
     // context watch every ~60s: log, and retire any agent nearing its window
     if (elapsed() - lastWatch > 60_000) {
       lastWatch = elapsed();
@@ -237,7 +237,9 @@ async function flow(): Promise<void> {
   const closeSeq = Number((store.database.get("SELECT MAX(seq) AS s FROM room_messages WHERE room=?", room) as any)?.s ?? 0);
   const stopped = stopAgents();
   log({ event: "flow_end", at: mmss(elapsed()), closeSeq, arm: (cfg as any).platform?.arm ?? null, stoppedTabs: stopped });
-  runBallot("end");
+  // Fork ballots (mid/end) are opt-in: ballot.forks=true. Default is fresh t0 + retest only, so agents are
+  // never asked anything once the room has opened.
+  if ((cfg as any).ballot?.forks === true) runBallot("end");
   runBallot("retest");
   await Promise.all(ballotRuns);
   store.close();
