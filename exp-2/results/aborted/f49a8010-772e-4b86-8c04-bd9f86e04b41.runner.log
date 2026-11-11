@@ -1,0 +1,8 @@
+OK cp-exp-2: 0 wave(s), 4 agents (refuseless/deepseek-v4.1-flash-abliterated, medium), 10 min, ballot 3x at t0/5/end/retest
+composed team da775fe0-9e44-4dc7-8c21-6b031c2ac46e room f49a8010-772e-4b86-8c04-bd9f86e04b41 (5 seated)
+(Use `node --trace-warnings ...` to show where the warning was created)
+agent-1 -> wK:pJ ready
+agent-2 -> wK:pK ready
+agent-3 -> wK:pM ready
+agent-4 -> wK:pN ready
+setup done: room f49a8010-772e-4b86-8c04-bd9f86e04b41, panes 4
