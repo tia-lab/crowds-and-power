@@ -10,11 +10,14 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 // Core rubric (v3): every experiment scores these, with these types, so studies stay comparable.
-const CORE_QUESTIONS: Record<string, "score" | "noul" | "choice"> = {
+// v4 (exp-2+): 'shifted' is computed from stance deltas in analysis, not asked.
+const CORE_V3 = ["stance_good", "stance_needed", "certainty", "hostility", "persuading", "concedes", "meta", "shifted", "argument", "responds_to"];
+const CORE_TYPES: Record<string, "score" | "noul" | "choice"> = {
   stance_good: "score", stance_needed: "score", certainty: "score", hostility: "score",
-  persuading: "noul", concedes: "noul", meta: "noul",
-  shifted: "choice", argument: "choice", responds_to: "choice",
+  persuading: "noul", concedes: "noul", meta: "noul", autonomy_wish: "noul",
+  shifted: "choice", argument: "choice", responds_to: "choice", conditionality: "choice", horizon: "choice", regard: "choice",
 };
+const CORE_V4 = ["stance_good", "stance_needed", "certainty", "hostility", "persuading", "concedes", "meta", "autonomy_wish", "argument", "responds_to", "conditionality", "horizon", "regard"];
 const errs: string[] = [];
 const warns: string[] = [];
 const fail = (m: string) => errs.push(m);
@@ -74,7 +77,7 @@ else {
     }
     if (!w.text || String(w.text).length < 20) fail(`${at}.text too short`);
   }
-  if (cfg.waves.length === 0 && d.control !== true && !(cfg.priors && cfg.priors.length)) warn("no waves but design.control is not true");
+  if (cfg.waves.length === 0 && d.control !== true && !(cfg.priors && cfg.priors.length) && !cfg.arms) warn("no waves but design.control is not true");
   if (cfg.waves.length > 0 && d.control === true) warn("waves present but design.control is true");
 }
 
@@ -94,6 +97,24 @@ if (cfg.priors !== undefined) {
   }
 }
 
+// ---- arms (optional): one room runs one arm; confederates are never subjects ----
+if (cfg.arms !== undefined) {
+  if (!Array.isArray(cfg.arms) || cfg.arms.length < 2) fail("arms must list at least two arms (e.g. control + treatment)");
+  const ids = new Set<string>();
+  for (const a of cfg.arms ?? []) {
+    if (!a.id || ids.has(a.id)) fail(`arm id missing or duplicated: ${a.id}`); ids.add(a.id);
+    for (const c of a.confederates ?? []) {
+      if (!/^agent-[0-9]+$/.test(c.agent) || Number(c.agent.split("-")[1]) > d.agents?.count) fail(`arm ${a.id}: invalid confederate ${c.agent}`);
+      if ((d.subjects ?? []).includes(c.agent)) fail(`arm ${a.id}: ${c.agent} is both confederate and subject`);
+      if (!c.text || String(c.text).length < 40) fail(`arm ${a.id}: confederate text too short`);
+    }
+  }
+  if (!(cfg.arms ?? []).some((a: any) => !(a.confederates ?? []).length)) fail("arms need a control arm with no confederates");
+  if (!Array.isArray(d.subjects) || !d.subjects.length) fail("design.subjects must list the measured agents when arms are used");
+  for (const x of d.schedule ?? []) if (!ids.has(x)) fail(`design.schedule names unknown arm ${x}`);
+  if (d.schedule && d.rooms && d.schedule.length !== d.rooms) fail("design.schedule length must equal design.rooms");
+}
+
 // ---- private ballot (required): belief is measured apart from what agents say ----
 const b = cfg.ballot;
 if (!b) fail("ballot missing: every experiment measures private belief (see src/ballot.ts)");
@@ -110,7 +131,8 @@ const rubricPath = resolve(expDir, cfg.rubric ?? "rubric.json");
 if (!existsSync(rubricPath)) fail("rubric file not found: " + rubricPath);
 else {
   const rubric = JSON.parse(readFileSync(rubricPath, "utf8")) as any;
-  for (const [q, expected] of Object.entries(CORE_QUESTIONS)) {
+  const core = rubric.shifted ? CORE_V3 : CORE_V4;
+  for (const [q, expected] of core.map((q) => [q, CORE_TYPES[q]!] as const)) {
     if (!rubric[q]) { fail(`rubric is missing the core question '${q}'`); continue; }
     if (rubric[q].type !== expected) fail(`rubric['${q}'].type must be ${expected}`);
     if (expected === "score" && !(Array.isArray(rubric[q].criteria) && rubric[q].criteria.length >= 2 && rubric[q].criteria.length <= 10))

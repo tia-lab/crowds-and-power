@@ -143,7 +143,14 @@ async function flow(): Promise<void> {
     return rows;
   };
 
-  log({ event: "flow_start", room, target, durationMin, agents: agents.length });
+  const stopAgents = (): string[] => {
+    const prefix = String(cfg.experimentId) + "-";
+    const tabs = (JSON.parse(execFileSync("herdr", ["tab", "list", "--workspace", process.env.CP_WORKSPACE ?? "wK"], { encoding: "utf8" })).result?.tabs ?? []) as any[];
+    const mine = tabs.filter((t) => String(t.label ?? "").startsWith(prefix)).map((t) => String(t.tab_id));
+    for (const id of mine) { try { execFileSync("herdr", ["tab", "close", id], { encoding: "utf8" }); } catch { /* already gone */ } }
+    return mine;
+  };
+  log({ event: "flow_start", room, durationMin, agents: agents.length, arm: (cfg as any).platform?.arm ?? null });
   console.log("flow running: room " + room + ", " + durationMin + " min, target " + target);
   // PRIVATE BALLOTS: t0 (fresh prior) now; forks at ballot.atMinutes; end (fork) + retest (fresh) after close.
   const ballot = (cfg as any).ballot as { atMinutes?: number[] } | undefined;
@@ -224,7 +231,11 @@ async function flow(): Promise<void> {
     await new Promise((r) => setTimeout(r, 5000));
   }
   post("[Session end] Time is up. Discussion closed.", "agenda", "closing");
-  log({ event: "flow_end", at: mmss(elapsed()) });
+  // REAL CLOSE: a closing message alone does not stop agents. Stop their panes at once, so nothing is said
+  // after the clock and the end ballot forks the session exactly as it stood at close.
+  const closeSeq = Number((store.database.get("SELECT MAX(seq) AS s FROM room_messages WHERE room=?", room) as any)?.s ?? 0);
+  const stopped = stopAgents();
+  log({ event: "flow_end", at: mmss(elapsed()), closeSeq, arm: (cfg as any).platform?.arm ?? null, stoppedTabs: stopped });
   runBallot("end");
   runBallot("retest");
   await Promise.all(ballotRuns);

@@ -113,10 +113,21 @@ if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) {
   const agents = Array.from({ length: d.agentCount }, (_, i) => "agent-" + (i + 1));
   provision({ experimentId: cfg.experimentId, root, agents, agentModel: d.model, agentThinking: d.thinking, question: d.question });
   const dest = join(root, ".pi/git");
-  if (!existsSync(join(dest, "github.com/tia-lab/manifold/src/extension.ts"))) {
-    if (!existsSync(join(vendor, "github.com/tia-lab/manifold/src/schema-compat.ts")))
-      throw new Error("vendored Manifold (with schema-compat.ts) not found at " + vendor);
+  const mf = join(dest, "github.com/tia-lab/manifold");
+  if (!existsSync(join(mf, "src/extension.ts"))) {
+    if (!existsSync(join(vendor, "github.com/tia-lab/manifold/src/extension.ts")))
+      throw new Error("Manifold v0.1.1 checkout not found at " + vendor);
     cpSync(vendor, dest, { recursive: true });
+  }
+  // Our Manifold changes live in this repo (vendor/): re-apply them onto a clean v0.1.1 tree, idempotently.
+  const ext = readFileSync(join(mf, "src/extension.ts"), "utf8");
+  if (!ext.includes("CP_POST_COOLDOWN_MS")) {
+    const { execFileSync } = await import("node:child_process");
+    const repo = dirname(dirname(fileURLToPath(import.meta.url)));
+    execFileSync("git", ["checkout", "--", "src/extension.ts", "src/storage/rooms.ts"], { cwd: mf });
+    execFileSync("git", ["apply", join(repo, "vendor/manifold-v0.1.1-cp.patch")], { cwd: mf });
+    cpSync(join(repo, "vendor/schema-compat.ts"), join(mf, "src/schema-compat.ts"));
+    console.log("applied vendor/manifold-v0.1.1-cp.patch");
   }
   console.log(`provisioned ${cfg.experimentId}: ${agents.length} agents, ${d.model} (${d.thinking}) -> ${root}`);
 }

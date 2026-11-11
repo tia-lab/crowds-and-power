@@ -36,6 +36,18 @@ const agents: string[] = Array.from({ length: cfg.agentCount }, (_, i) => "agent
 const ext = join(root, ".pi/git/github.com/tia-lab/manifold/src/extension.ts");
 const FABRIC = process.env.CP_FABRIC ?? "/home/tia/.pi/agent/npm/node_modules/pi-fabric/dist/index.js";
 const framing: string = roomFraming(designOf(cfg));
+// ARMS: an experiment may define arms (e.g. control | doubt); one room runs one arm, chosen by CP_ARM.
+// An arm's confederates get an extra, open instruction appended to their system prompt. They are never
+// measured; every other agent is a subject and receives nothing extra.
+const armId: string = process.env.CP_ARM ?? cfg.platform?.arm ?? "";
+const arm = Array.isArray(cfg.arms) ? cfg.arms.find((a: any) => a.id === armId) : undefined;
+if (Array.isArray(cfg.arms) && !arm) throw new Error(`set CP_ARM to one of: ${cfg.arms.map((a: any) => a.id).join(", ")}`);
+const confederateText = new Map<string, string>();
+for (const c of (arm?.confederates ?? []) as any[]) confederateText.set(String(c.agent), String(c.text));
+const paceEnv = [
+  "CP_POST_COOLDOWN_MS=" + Number(cfg.platform?.postCooldownMs ?? 0),
+  "CP_WAKE_COALESCE_MS=" + Number(cfg.platform?.wakeCoalesceMs ?? 45000),
+];
 // herdr agent names: [a-z][a-z0-9_-]{0,31}
 const teamName = (agent: string) => `${cfg.experimentId}-${agent}`.slice(0, 32);
 // PRIORS (mode "prompt", the default): extra reading matter appended to an agent's system prompt.
@@ -56,8 +68,8 @@ for (const p of (cfg.priors ?? []) as any[]) {
 }
 
 const promptFor = (agent: string): string => {
-  const prior = priorByAgent.get(agent);
-  return prior ? framing + "\n\n" + prior : framing;
+  const extra = [priorByAgent.get(agent), confederateText.get(agent)].filter(Boolean);
+  return [framing, ...extra].join("\n\n");
 }
 
 function argvFor(agent: string, pane: string): string[] {
@@ -74,6 +86,7 @@ if (mode === "plan") {
   console.log("agents: " + agents.length + " | " + cfg.agentModel + " | thinking " + cfg.agentThinking);
   console.log(`layout: ${Math.ceil(agents.length / 4)} tab(s) x 2x2 (${agents.length} filled)`);
   console.log("framing: " + framing.slice(0, 120) + " ...");
+  console.log("arm: " + (armId || "(none)") + " | confederates: " + ([...confederateText.keys()].join(",") || "none") + " | env: " + paceEnv.join(" "));
   console.log("argv: herdr " + argvFor(agents[0]!, "<pane>").join(" ").slice(0, 200) + " ...");
   process.exit(0);
 }
@@ -103,7 +116,7 @@ if (mode !== "panes") {
     console.log("composed team " + cfg.teamId + " room " + room + " (" + seated.length + " seated)");
   }
   cfg.roomId = room;
-if (cfg.schemaVersion === 2 && cfg.platform) { cfg.platform.roomId = room; if (cfg.teamId) cfg.platform.teamId = cfg.teamId; }
+if (cfg.schemaVersion === 2 && cfg.platform) { cfg.platform.roomId = room; if (cfg.teamId) cfg.platform.teamId = cfg.teamId; cfg.platform.arm = armId; }
   writeFileSync(configPath, JSON.stringify(cfg, null, 2) + "\n");
   store.close();
 } else if (!room) {
@@ -116,12 +129,13 @@ function herdr(args: string[]): string {
 const pid = (out: string) => (out.match(/"pane_id":"([^"]+)"/) ?? [])[1] ?? "";
 const ws = process.env.CP_WORKSPACE ?? "wD";
 const nats = process.env.CP_NATS ?? "nats://127.0.0.1:4222";
-const split = (pane: string, dir: string) => pid(herdr(["pane", "split", pane, "--direction", dir, "--cwd", root, "--env", "MANIFOLD_NATS_SERVERS=" + nats, "--no-focus"]));
+const envArgs = ["--env", "MANIFOLD_NATS_SERVERS=" + nats, ...paceEnv.flatMap((e) => ["--env", e])];
+const split = (pane: string, dir: string) => pid(herdr(["pane", "split", pane, "--direction", dir, "--cwd", root, ...envArgs, "--no-focus"]));
 
 const slots: string[] = [];
 const tabs = Math.ceil(agents.length / 4);
 for (let t = 1; t <= tabs; t++) {
-  const tabOut = herdr(["tab", "create", "--workspace", ws, "--cwd", root, "--env", "MANIFOLD_NATS_SERVERS=" + nats, "--label", `${cfg.experimentId}-${t}-of-${tabs}`]);
+  const tabOut = herdr(["tab", "create", "--workspace", ws, "--cwd", root, ...envArgs, "--label", `${cfg.experimentId}-${t}-of-${tabs}`]);
   const p0 = pid(tabOut);
   const p1 = split(p0, "right");
   const p2 = split(p0, "down");
