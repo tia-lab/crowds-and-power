@@ -4,27 +4,17 @@ dist/
 # secrets
 .env
 
-# extension runtime caches (regenerated)
-.pi/fabric/
-exp-1/.pi/fabric/
-exp-beta/.pi/fabric/
+# archived experiments (exp-1..3 of the first series): kept locally, not tracked
+archive/
 
-# installed pi packages / per-experiment vendored Manifold code + live state
+# extension runtime caches + vendored Manifold + live Manifold state, per experiment
+.pi/fabric/
 .pi/git/
-exp-1/.pi/git/
-exp-2/.pi/git/
-exp-2/control/.pi/git/
-exp-3/.pi/git/
-exp-3/.pi/manifold/
-exp-1/.pi/manifold/
-exp-2/.pi/manifold/
-exp-2/control/.pi/manifold/
-exp-beta/.pi/manifold/
+exp-*/.pi/
 
 # live experiment output is regenerated on every run
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
-# ...except the frozen dataset of a published run, which IS tracked
-!exp-1/results/runs/run-b-fresh/*.sqlite
-!exp-1/results/runs/run-b-fresh/*.json
+# ...except a frozen run's dataset, which IS tracked
+!exp-*/results/runs/*/*.sqlite

@@ -16,7 +16,7 @@ interface Turn { user: string; assistant: string }
 
 const rid = () => randomUUID().replace(/-/g, "").slice(0, 8);
 
-export function seedSession(outPath: string, turns: Turn[], cwd: string, model = "deepseek-flash", provider = "deepseek"): string {
+export function seedSession(outPath: string, turns: Turn[], cwd: string, model = "deepseek-flash", provider = "deepseek", thinking = "low"): string {
   mkdirSync(dirname(outPath), { recursive: true });
   const id = randomUUID();
   const lines: string[] = [];
@@ -24,7 +24,7 @@ export function seedSession(outPath: string, turns: Turn[], cwd: string, model =
   lines.push(JSON.stringify({ type: "session", version: 3, id, timestamp: now(), cwd }));
   const modelRec = rid(), thinkRec = rid();
   lines.push(JSON.stringify({ type: "model_change", id: modelRec, parentId: null, timestamp: now(), provider, modelId: model }));
-  lines.push(JSON.stringify({ type: "thinking_level_change", id: thinkRec, parentId: modelRec, timestamp: now(), thinkingLevel: "low" }));
+  lines.push(JSON.stringify({ type: "thinking_level_change", id: thinkRec, parentId: modelRec, timestamp: now(), thinkingLevel: thinking }));
   let parent: string | null = thinkRec;
   const push = (message: Record<string, unknown>) => {
     const recId = rid();

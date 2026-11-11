@@ -9,7 +9,8 @@
     "design",
     "waves",
     "rubric",
-    "platform"
+    "platform",
+    "ballot"
   ],
   "additionalProperties": true,
   "properties": {
@@ -106,6 +107,11 @@
         "randomSeed": {
           "type": "integer",
           "description": "seed used to draw the injected agents"
+        },
+        "rooms": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "independent rooms (replicates) per arm; the room is the unit of analysis"
         }
       }
     },
@@ -196,7 +202,8 @@
           "type": "string"
         },
         "scoresDbPath": {
-          "type": "string"
+          "type": "string",
+          "description": "may contain {room}, replaced by the room id"
         },
         "resultsDir": {
           "type": "string"
@@ -225,12 +232,16 @@
         },
         "scorerModel": {
           "type": "string"
+        },
+        "authorHistorySize": {
+          "type": "integer",
+          "minimum": 0
         }
       }
     },
     "priors": {
       "type": "array",
-      "description": "extra reading matter placed in an agent's own system prompt",
+      "description": "mode 'prompt' (default): appended to the agent's system prompt; mode 'session': seeded pi history only",
       "items": {
         "type": "object",
         "required": [
@@ -253,6 +264,71 @@
           "text": {
             "type": "string",
             "minLength": 50
+          },
+          "mode": {
+            "enum": [
+              "prompt",
+              "session"
+            ]
+          },
+          "turns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "user",
+                "assistant"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "question": {
+      "type": "string",
+      "description": "the room question, phrased for the framing (defaults to proposition)"
+    },
+    "ballot": {
+      "type": "object",
+      "description": "private belief, asked outside the room (src/ballot.ts): t0 fresh, forks at atMinutes and end, retest fresh",
+      "required": [
+        "items",
+        "samples"
+      ],
+      "properties": {
+        "atMinutes": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "concurrency": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "question"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z_]+$"
+              },
+              "question": {
+                "type": "string"
+              }
+            }
           }
         }
       }

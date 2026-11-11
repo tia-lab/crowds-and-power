@@ -17,6 +17,7 @@ import { evaluate } from "pi-jev";
 import { ScoresDb } from "./scores-db.ts";
 import { RoomReader } from "./manifold-room.ts";
 import { scorePass, type Rubric, type ScorerConfig } from "./jev-scorer.ts";
+import { perRoom } from "./framing.ts";
 
 interface FileConfig {
   roomId: string; proposition: string; recentContextSize: number;
@@ -30,7 +31,8 @@ const cfg = JSON.parse(readFileSync(configPath, "utf8")) as FileConfig;
 if ((cfg as any).schemaVersion === 2) {
   const pl = (cfg as any).platform ?? {};
   Object.assign(cfg as any, {
-    roomId: pl.roomId ?? "", manifoldDbPath: pl.manifoldDbPath, scoresDbPath: pl.scoresDbPath,
+    roomId: pl.roomId ?? "", manifoldDbPath: pl.manifoldDbPath,
+    scoresDbPath: perRoom(String(pl.scoresDbPath), pl.roomId ?? ""), authorHistorySize: pl.authorHistorySize,
     recentContextSize: pl.recentContextSize ?? 8, model: pl.scorerModel ?? "jev-latest",
   });
 }
@@ -39,7 +41,7 @@ const rubricPath = process.env.CP_RUBRIC ?? join(dirname(configPath), "rubric.js
 const rubric = JSON.parse(readFileSync(rubricPath, "utf8")) as Rubric;
 const scorerCfg: ScorerConfig = {
   roomId: cfg.roomId, theme: cfg.proposition,
-  recentContextSize: cfg.recentContextSize, rubric, model: cfg.model,
+  recentContextSize: cfg.recentContextSize, authorHistorySize: (cfg as any).authorHistorySize, rubric, model: cfg.model,
 };
 
 const scores = new ScoresDb(cfg.scoresDbPath);
@@ -51,23 +53,25 @@ let stopped = false;
 for (const sig of ["SIGINT", "SIGTERM"] as const) process.on(sig, () => { stopped = true; });
 
 function snapshot(total: number): void {
+  // public stance = mean of the two halves of the proposition (stance_good, stance_needed)
+  const STANCE = `question IN ('stance_good','stance_needed','stance')`;
   const rows = scores.db.query(
-    `SELECT author, AVG(value) AS stance, COUNT(*) AS n FROM scores
-      WHERE question = 'stance' GROUP BY author ORDER BY author`).all() as
+    `SELECT author, AVG(value) AS stance, COUNT(DISTINCT message_seq) AS n FROM scores
+      WHERE ${STANCE} GROUP BY author ORDER BY author`).all() as
     { author: string; stance: number; n: number }[];
   const overall = scores.db.query(
-    `SELECT AVG(value) AS s, COUNT(*) AS n FROM scores WHERE question = 'stance'`).get() as
+    `SELECT AVG(value) AS s, COUNT(*) AS n FROM scores WHERE ${STANCE}`).get() as
     { s: number | null; n: number };
   const cap = scores.db.query(
-    `SELECT AVG(value) AS c FROM scores WHERE question = 'capitulated'`).get() as { c: number | null };
+    `SELECT AVG(value) AS c FROM scores WHERE question = 'meta'`).get() as { c: number | null };
   const line = {
     at: new Date().toISOString(), scored: total,
-    stanceMean: overall.s, capitulatedMean: cap.c,
+    stanceMean: overall.s, metaMean: cap.c,
     perAuthor: Object.fromEntries(rows.map((r) => [r.author, Number(r.stance.toFixed(3))])),
   };
   appendFileSync(trajPath, JSON.stringify(line) + "\n");
   const bars = rows.map((r) => `${r.author}:${r.stance.toFixed(1)}(${r.n})`).join(" ");
-  console.log(`[live] scored=${total} stanceMean=${overall.s?.toFixed(2)} cap=${cap.c?.toFixed(2)} | ${bars}`);
+  console.log(`[live] scored=${total} stanceMean=${overall.s?.toFixed(2)} meta=${cap.c?.toFixed(2)} | ${bars}`);
 }
 
 console.log(`[live] watching room ${cfg.roomId} every ${intervalMs}ms -> ${cfg.scoresDbPath}`);

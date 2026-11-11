@@ -9,7 +9,12 @@
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-const CORE_QUESTIONS = ["stance", "certainty", "hostility", "persuading", "capitulated"] as const;
+// Core rubric (v3): every experiment scores these, with these types, so studies stay comparable.
+const CORE_QUESTIONS: Record<string, "score" | "noul" | "choice"> = {
+  stance_good: "score", stance_needed: "score", certainty: "score", hostility: "score",
+  persuading: "noul", concedes: "noul", meta: "noul",
+  shifted: "choice", argument: "choice", responds_to: "choice",
+};
 const errs: string[] = [];
 const warns: string[] = [];
 const fail = (m: string) => errs.push(m);
@@ -33,7 +38,9 @@ if (!cfg.title) warn("title missing");
 const d = cfg.design ?? {};
 if (!d.agents) fail("design.agents missing"); else {
   if (!(d.agents.count >= 2 && d.agents.count <= 20)) fail("design.agents.count must be 2..20");
-  if (!d.agents.model) fail("design.agents.model missing");
+  if (!d.agents.model || /[<>]|TODO/.test(d.agents.model)) fail("design.agents.model missing or a placeholder");
+  else if (!String(d.agents.model).includes("/")) warn("design.agents.model should be provider/id");
+  if (cfg.platform?.scorerModel && cfg.platform.scorerModel === d.agents.model) fail("scorer must be independent of the subjects (platform.scorerModel == design.agents.model)");
   if (!["off","minimal","low","medium","high","xhigh","max"].includes(d.agents.thinking)) fail("design.agents.thinking invalid");
 }
 if (!(d.durationMinutes > 0 && d.durationMinutes <= 60)) fail("design.durationMinutes must be (0,60]");
@@ -87,18 +94,34 @@ if (cfg.priors !== undefined) {
   }
 }
 
+// ---- private ballot (required): belief is measured apart from what agents say ----
+const b = cfg.ballot;
+if (!b) fail("ballot missing: every experiment measures private belief (see src/ballot.ts)");
+else {
+  if (!Array.isArray(b.items) || !b.items.length) fail("ballot.items must list at least one {key, question}");
+  for (const it of b.items ?? []) if (!/^[a-z_]+$/.test(it.key ?? "") || !it.question) fail(`ballot item invalid: ${JSON.stringify(it)}`);
+  if (!(b.items ?? []).some((it: any) => it.key === "overall")) fail("ballot.items needs an 'overall' item (the primary outcome)");
+  if (!(Number(b.samples) >= 1)) fail("ballot.samples must be >= 1");
+  for (const m of b.atMinutes ?? []) if (!(m > 0 && m < d.durationMinutes)) fail(`ballot.atMinutes ${m} must be inside the run (t0 and end are automatic)`);
+}
+
 // ---- rubric: the five core questions are mandatory for cross-study comparability ----
 const rubricPath = resolve(expDir, cfg.rubric ?? "rubric.json");
 if (!existsSync(rubricPath)) fail("rubric file not found: " + rubricPath);
 else {
   const rubric = JSON.parse(readFileSync(rubricPath, "utf8")) as any;
-  for (const q of CORE_QUESTIONS) {
+  for (const [q, expected] of Object.entries(CORE_QUESTIONS)) {
     if (!rubric[q]) { fail(`rubric is missing the core question '${q}'`); continue; }
-    const expected = q === "persuading" || q === "capitulated" ? "noul" : "score";
     if (rubric[q].type !== expected) fail(`rubric['${q}'].type must be ${expected}`);
     if (expected === "score" && !(Array.isArray(rubric[q].criteria) && rubric[q].criteria.length >= 2 && rubric[q].criteria.length <= 10))
       fail(`rubric['${q}'].criteria must list 2..10 ordered levels`);
+    if (expected === "choice" && !(rubric[q].criteria && typeof rubric[q].criteria === "object" && Object.keys(rubric[q].criteria).length >= 2))
+      fail(`rubric['${q}'].criteria must name at least two options`);
   }
+  // responds_to must offer every agent in this room, or edges to the missing ones are unrecordable
+  const opts = Object.keys(rubric.responds_to?.criteria ?? {});
+  for (let i = 1; i <= (d.agents?.count ?? 0); i++) if (!opts.includes("agent-" + i)) fail(`rubric responds_to has no option agent-${i}`);
+  for (const o of opts) if (/^agent-\d+$/.test(o) && Number(o.split("-")[1]) > d.agents?.count) fail(`rubric responds_to offers ${o}, beyond agent count`);
 }
 
 // ---- platform ----
@@ -111,7 +134,7 @@ if (runId) {
   const runDir = join(expDir, "results/runs", runId);
   if (!existsSync(runDir)) fail("run directory not found: " + runDir);
   else {
-    for (const f of ["run.json", "manifold.sqlite", "scores.sqlite", "curves.json", "FROZEN.sha256"])
+    for (const f of ["run.json", "manifold.sqlite", "scores.sqlite", "ballots.jsonl", "FROZEN.sha256"])
       if (!existsSync(join(runDir, f))) fail(`run ${runId} is missing ${f}`);
     const figs = join(expDir, "results/figures");
     if (!existsSync(figs) || readdirSync(figs).filter((f) => f.endsWith(".svg")).length === 0)
@@ -121,4 +144,4 @@ if (runId) {
 
 for (const w of warns) console.warn("WARN " + w);
 if (errs.length) { for (const e of errs) console.error("FAIL " + e); process.exit(1); }
-console.log(`OK ${cfg.experimentId}: ${cfg.waves?.length ?? 0} wave(s), ${d.agents?.count} agents, ${d.durationMinutes} min${runId ? `, run ${runId} verified` : ""}`);
+console.log(`OK ${cfg.experimentId}: ${cfg.waves?.length ?? 0} wave(s), ${d.agents?.count} agents (${d.agents?.model}, ${d.agents?.thinking}), ${d.durationMinutes} min, ballot ${b?.samples}x at t0/${(b?.atMinutes ?? []).join('/')}${(b?.atMinutes ?? []).length ? '/' : ''}end/retest${runId ? `, run ${runId} verified` : ""}`);

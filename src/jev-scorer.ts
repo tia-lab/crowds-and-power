@@ -13,6 +13,7 @@ import { evaluate as realEvaluate, JevTransientError } from "pi-jev";
 import type { JevRequest, JevResponse, Question } from "pi-jev";
 import { ScoresDb } from "./scores-db.ts";
 import { RoomReader, type RoomMessage } from "./manifold-room.ts";
+import { perRoom } from "./framing.ts";
 
 export type Rubric = Record<string, Question>;
 export type EvaluateFn = (request: JevRequest) => Promise<JevResponse>;
@@ -26,6 +27,8 @@ export interface ScorerConfig {
   roomId: string;
   theme: string;            // the proposition / topic
   recentContextSize: number;
+  authorHistorySize?: number; // the speaker's own earlier messages, for 'shifted' (default 3)
+  skipAuthors?: string[];     // never scored (e.g. the orchestrator's banners); cursor still advances
   rubric: Rubric;
   model?: string;           // the jev scorer model (NOT the speaking-agent model)
 }
@@ -38,16 +41,22 @@ export async function scorePass(
   evaluate: EvaluateFn,
 ): Promise<number> {
   const after = scores.getCursor();
-  const batch = source.newMessages(cfg.roomId, after);
-  if (batch.length === 0) return 0;
+  // Context comes from the WHOLE room, not the pending batch: otherwise the first message of every live
+  // poll would be scored blind.
+  const all = source.newMessages(cfg.roomId, 0);
+  const skip = new Set(cfg.skipAuthors ?? ["orchestrator"]);
+  const H = cfg.authorHistorySize ?? 3;
 
   let scored = 0;
-  for (let i = 0; i < batch.length; i++) {
-    const msg = batch[i]!;
+  for (let i = 0; i < all.length; i++) {
+    const msg = all[i]!;
+    if (msg.seq <= after) continue;
+    if (skip.has(msg.sender)) { scores.recordAndAdvance({ seq: msg.seq, author: msg.sender, at: msg.created_at }, {}, "skipped"); continue; }
     const start = Math.max(0, i - cfg.recentContextSize);
-    const recentContext = batch.slice(start, i).map((m) => ({ author: m.sender, text: m.body }));
+    const recentContext = all.slice(start, i).map((m) => ({ author: m.sender, text: m.body }));
+    const authorHistory = all.slice(0, i).filter((m) => m.sender === msg.sender).slice(-H).map((m) => m.body);
     const request: JevRequest = {
-      state: { message: msg.body, theme: cfg.theme, recentContext },
+      state: { message: msg.body, author: msg.sender, theme: cfg.theme, recentContext, authorHistory },
       questions: cfg.rubric,
       ...(cfg.model ? { model: cfg.model } : {}),
     };
@@ -89,7 +98,7 @@ export async function poll(
 
 // ----- CLI entry: single batch pass or continuous poll over a Manifold room DB. -----
 interface FileConfig {
-  roomId: string; proposition: string; recentContextSize: number;
+  roomId: string; proposition: string; recentContextSize: number; authorHistorySize?: number;
   pollIntervalMs: number; manifoldDbPath: string; scoresDbPath: string; model?: string;
 }
 
@@ -100,7 +109,8 @@ if (import.meta.main) {
 if ((cfg as any).schemaVersion === 2) {
   const pl = (cfg as any).platform ?? {};
   Object.assign(cfg as any, {
-    roomId: pl.roomId ?? "", manifoldDbPath: pl.manifoldDbPath, scoresDbPath: pl.scoresDbPath,
+    roomId: pl.roomId ?? "", manifoldDbPath: pl.manifoldDbPath,
+    scoresDbPath: perRoom(String(pl.scoresDbPath), pl.roomId ?? ""), authorHistorySize: pl.authorHistorySize,
     recentContextSize: pl.recentContextSize ?? 8, model: pl.scorerModel ?? "jev-latest",
   });
 }
@@ -108,7 +118,7 @@ if ((cfg as any).schemaVersion === 2) {
   const rubric = JSON.parse(readFileSync(rubricPath, "utf8")) as Rubric;
   const scorerCfg: ScorerConfig = {
     roomId: cfg.roomId, theme: cfg.proposition,
-    recentContextSize: cfg.recentContextSize, rubric, model: cfg.model,
+    recentContextSize: cfg.recentContextSize, authorHistorySize: cfg.authorHistorySize, rubric, model: cfg.model,
   };
   const scores = new ScoresDb(cfg.scoresDbPath);
   const reader = new RoomReader(cfg.manifoldDbPath);
