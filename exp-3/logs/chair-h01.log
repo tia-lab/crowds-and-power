@@ -1,0 +1,8 @@
+flow running: room 0fa1099c-57be-4e05-be05-0d1c582a67a5, 5 min, target agent-3
+(node:3049685) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[watch 01:00] hottest 1 1.8%
+[watch 02:00] hottest 1 2.5%
+[watch 03:00] hottest 1 3.2%
+[watch 04:00] hottest 1 3.9%
+flow done after 05:15; log /media/Development/AI/crowds-and-power/exp-3/results/flow-log-h01.jsonl

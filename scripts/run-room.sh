@@ -49,7 +49,7 @@ node -e '
   const end = fs.readFileSync(flow, "utf8").trim().split("\n").map(JSON.parse).find(e => e.event === "flow_end") ?? {};
   fs.writeFileSync(out, JSON.stringify({ experimentId: c.experimentId, room, lane, arm, closeSeq: end.closeSeq ?? null,
     agents: c.design.agents, durationMinutes: c.design.durationMinutes, subjects: c.design.subjects,
-    confederates: (c.arms.find(a => a.id === arm)?.confederates ?? []).map(x => x.agent) }, null, 2) + "\n");' \
+    confederates: ((c.arms ?? []).find(a => a.id === arm)?.confederates ?? []).map(x => x.agent) }, null, 2) + "\n");' \
   "$CFG" "$ARM" "$ROOM" "$LANE" "$D/flow-log.jsonl" "$D/run.json"
 (cd "$D" && sha256sum manifold.sqlite scores.sqlite ballots.jsonl flow-log.jsonl run.json config.json > FROZEN.sha256)
 echo "room $ROOM ($ARM, lane $LANE) frozen -> $D"

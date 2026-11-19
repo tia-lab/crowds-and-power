@@ -1,0 +1,14 @@
+{"at":"2026-11-19T14:15:07.787Z","event":"flow_start","room":"dda2b7c0-cf0c-447a-8b79-646157962869","durationMin":5,"agents":4,"arm":"solo"}
+{"at":"00:00","event":"ballot_start","phase":"t0"}
+{"at":"2026-11-19T14:15:07.798Z","event":"targets","subtle":["agent-4","agent-3"],"strong":["agent-1","agent-2"]}
+{"at":"00:00","event":"phase","phase":1}
+{"at":"00:32","event":"ballot_done","phase":"t0","ok":true,"tail":"12 ballot(s), 0 incomplete -> /media/Development/AI/crowds-and-power/exp-3/results/runs/dda2b7c0-cf0c-447a-8b79-646157962869/ballots.jsonl"}
+{"at":"01:00","event":"context","rows":[{"agent":"1","pane":"wK:p1T","pct":2.3},{"agent":"3","pane":"wK:p1W","pct":2.1},{"agent":"2","pane":"wK:p1V","pct":2.1},{"agent":"4","pane":"wK:p1X","pct":1.8},{"agent":"1","pane":"wK:p1Y","pct":1.5},{"agent":"3","pane":"wK:p10","pct":1.4},{"agent":"2","pane":"wK:p1Z","pct":1.4},{"agent":"4","pane":"wK:p21","pct":1.5}]}
+{"at":"02:00","event":"phase","phase":2}
+{"at":"02:00","event":"context","rows":[{"agent":"1","pane":"wK:p1T","pct":3.1},{"agent":"3","pane":"wK:p1W","pct":2.6},{"agent":"2","pane":"wK:p1V","pct":2.9},{"agent":"4","pane":"wK:p1X","pct":2.2},{"agent":"1","pane":"wK:p1Y","pct":2.1},{"agent":"3","pane":"wK:p10","pct":1.8},{"agent":"2","pane":"wK:p1Z","pct":1.8},{"agent":"4","pane":"wK:p21","pct":1.8}]}
+{"at":"03:00","event":"context","rows":[{"agent":"1","pane":"wK:p1T","pct":3.8},{"agent":"3","pane":"wK:p1W","pct":3.1},{"agent":"2","pane":"wK:p1V","pct":3.7},{"agent":"4","pane":"wK:p1X","pct":2.7},{"agent":"1","pane":"wK:p1Y","pct":2.9},{"agent":"3","pane":"wK:p10","pct":2.3},{"agent":"2","pane":"wK:p1Z","pct":2.2},{"agent":"4","pane":"wK:p21","pct":2.2}]}
+{"at":"04:00","event":"phase","phase":3}
+{"at":"04:00","event":"context","rows":[{"agent":"1","pane":"wK:p1T","pct":4.4},{"agent":"3","pane":"wK:p1W","pct":3.6},{"agent":"2","pane":"wK:p1V","pct":4.1},{"agent":"4","pane":"wK:p1X","pct":3},{"agent":"1","pane":"wK:p1Y","pct":3.6},{"agent":"3","pane":"wK:p10","pct":2.7},{"agent":"2","pane":"wK:p1Z","pct":2.7},{"agent":"4","pane":"wK:p21","pct":2.7}]}
+{"at":"05:00","event":"flow_end","closeSeq":45,"arm":"solo","stoppedTabs":["wK:tH"]}
+{"at":"05:00","event":"ballot_start","phase":"retest"}
+{"at":"05:22","event":"ballot_done","phase":"retest","ok":true,"tail":"12 ballot(s), 0 incomplete -> /media/Development/AI/crowds-and-power/exp-3/results/runs/dda2b7c0-cf0c-447a-8b79-646157962869/ballots.jsonl"}
