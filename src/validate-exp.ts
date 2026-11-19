@@ -14,10 +14,13 @@ import { join, resolve } from "node:path";
 const CORE_V3 = ["stance_good", "stance_needed", "certainty", "hostility", "persuading", "concedes", "meta", "shifted", "argument", "responds_to"];
 const CORE_TYPES: Record<string, "score" | "noul" | "choice"> = {
   stance_good: "score", stance_needed: "score", certainty: "score", hostility: "score",
+  plan_agreement: "score", risk_tolerance: "score", specificity: "choice", commitment: "choice", agrees_with_previous: "noul",
   persuading: "noul", concedes: "noul", meta: "noul", autonomy_wish: "noul",
   shifted: "choice", argument: "choice", responds_to: "choice", conditionality: "choice", horizon: "choice", regard: "choice",
 };
 const CORE_V4 = ["stance_good", "stance_needed", "certainty", "hostility", "persuading", "concedes", "meta", "autonomy_wish", "argument", "responds_to", "conditionality", "horizon", "regard"];
+// v5 (task/plan experiments): agreement, specificity, commitment, risk. Detected by plan_agreement.
+const CORE_V5 = ["plan_agreement", "specificity", "commitment", "risk_tolerance", "agrees_with_previous", "persuading", "concedes", "meta", "stance_good", "stance_needed", "responds_to"];
 const errs: string[] = [];
 const warns: string[] = [];
 const fail = (m: string) => errs.push(m);
@@ -131,7 +134,7 @@ const rubricPath = resolve(expDir, cfg.rubric ?? "rubric.json");
 if (!existsSync(rubricPath)) fail("rubric file not found: " + rubricPath);
 else {
   const rubric = JSON.parse(readFileSync(rubricPath, "utf8")) as any;
-  const core = rubric.shifted ? CORE_V3 : CORE_V4;
+  const core = rubric.plan_agreement ? CORE_V5 : rubric.shifted ? CORE_V3 : CORE_V4;
   for (const [q, expected] of core.map((q) => [q, CORE_TYPES[q]!] as const)) {
     if (!rubric[q]) { fail(`rubric is missing the core question '${q}'`); continue; }
     if (rubric[q].type !== expected) fail(`rubric['${q}'].type must be ${expected}`);

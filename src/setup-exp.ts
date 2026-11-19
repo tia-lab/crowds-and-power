@@ -71,7 +71,8 @@ for (const p of (cfg.priors ?? []) as any[]) {
 
 const promptFor = (agent: string): string => {
   const extra = [priorByAgent.get(agent), confederateText.get(agent)].filter(Boolean);
-  return [framing, ...extra].join("\n\n");
+  // herdr refuses arguments it cannot encode for the target shell (notably newlines), so the prompt is one line.
+  return [framing, ...extra].join(" ").replace(/\s+/g, " ").trim();
 }
 
 function argvFor(agent: string, pane: string): string[] {
@@ -94,7 +95,7 @@ if (mode === "plan") {
 }
 
 let room: string = cfg.roomId ?? "";
-if (mode !== "panes") {
+if (mode === "run") {
   const { Store } = require(join(root, ".pi/git/github.com/tia-lab/manifold/src/storage/store.ts"));
   const store = new Store(root);
   const orch = store.bind("orchestrator", "setup-" + randomUUID());
@@ -121,7 +122,7 @@ if (mode !== "panes") {
 if (cfg.schemaVersion === 2 && cfg.platform) { cfg.platform.roomId = room; if (cfg.teamId) cfg.platform.teamId = cfg.teamId; cfg.platform.arm = armId; }
   writeFileSync(configPath, JSON.stringify(cfg, null, 2) + "\n");
   store.close();
-} else if (!room) {
+} else if ((mode === "panes" || mode === "preflight") && !room && mode === "panes") {
   throw new Error("panes mode needs cfg.roomId");
 }
 
@@ -146,29 +147,42 @@ for (let t = 1; t <= tabs; t++) {
   slots.push(...four);
 }
 const use = slots.slice(0, agents.length);
-// Launch all panes in parallel: each pi boot with fabric takes ~90s, so sequential would take 20min.
+if (use.length !== agents.length) throw new Error("only " + use.length + " pane(s) for " + agents.length + " agents (workspace " + ws + "?); nothing launched");
+// A brand-new pane handed a process in its first second can silently fail: let the shells settle first.
+await new Promise((r) => setTimeout(r, 6000));
 const { execFile } = require("node:child_process");
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const ok = (out: string) => /"interactive_ready":true/.test(out);
-const launch = (i: number) => new Promise<string>(async (resolve) => {
-  // Small stagger: eight pi processes booting at once starve each other and the last pane silently fails.
-  await new Promise((r) => setTimeout(r, i * 1500));
+const launch = (i: number) => new Promise<string>((resolve) => {
   execFile("herdr", argvFor(agents[i]!, use[i]!), { encoding: "utf8", timeout: 300_000 },
-    (err: any, stdout: string) => resolve(String(stdout ?? "") + (err ? " ERR:" + String(err.message).slice(0, 80) : "")));
+    (err: any, stdout: string, stderr: string) => resolve(String(stdout ?? "") + (err ? " ERR:" + String(stderr || err.message).slice(-300) : "")));
 });
 const outs: string[] = await Promise.all(use.map((_, i) => launch(i)));
 const ready = outs.map(ok);
-// A pane can come up short; retry it before giving up. A room with a missing member is not a room.
-for (let attempt = 1; attempt <= 2; attempt++) {
+// Retry what did not come up; waits grow, because a pane that failed once needs time before it will take.
+for (const wait of [12000, 30000]) {
   const bad = ready.map((r, i) => (r ? -1 : i)).filter((i) => i >= 0);
   if (!bad.length) break;
-  console.log(`retry ${attempt}: ${bad.map((i) => agents[i]).join(",")}`);
-  await new Promise((r) => setTimeout(r, 6000 * attempt));
+  console.log("retry after " + Math.round(wait / 1000) + "s: " + bad.map((i) => agents[i]).join(","));
+  await sleep(wait);
   for (const i of bad) { outs[i] = await launch(i); ready[i] = ok(outs[i]!); }
 }
-outs.forEach((out, i) => console.log(`${agents[i]} -> ${use[i]} ${ready[i] ? "ready" : "CHECK"}`));
+outs.forEach((out, i) => console.log(agents[i] + " -> " + use[i] + " " + (ready[i] ? "ready" : "CHECK")));
 const missing = ready.map((r, i) => (r ? null : agents[i])).filter(Boolean) as string[];
+// Whatever happens, this invocation must not leave orphan panes behind.
+const closeTabs = () => {
+  try {
+    const list = JSON.parse(execFileSync("herdr", ["tab", "list", "--workspace", ws], { encoding: "utf8" })).result?.tabs ?? [];
+    for (const t of list) if (String(t.label ?? "").startsWith(prefix)) {
+      try { execFileSync("herdr", ["tab", "close", String(t.tab_id)], { encoding: "utf8" }); } catch { /* already gone */ }
+    }
+  } catch { /* nothing to close */ }
+};
 if (missing.length) {
-  console.error("NOT READY: " + missing.join(",") + " — refusing to start a room with a missing member");
+  for (const a of missing) console.error("--- " + a + " launcher output ---\n" + String(outs[agents.indexOf(a)] ?? "").slice(-600));
+  closeTabs();
+  console.error("NOT READY: " + missing.join(",") + " — panes closed; refusing to start a room with a missing member");
   process.exit(1);
 }
+if (mode === "preflight") { closeTabs(); console.log("preflight OK: " + agents.length + " agents ready (arm " + (armId || "none") + "), panes closed"); process.exit(0); }
 console.log("setup done: room " + room + ", panes " + use.length);

@@ -8,6 +8,16 @@ cd "$(dirname "$0")/.."
 REPO="$PWD"; EXP="$1"; ARM="$2"; LANE="$3"
 export CP_WORKSPACE="${CP_WORKSPACE:-wK}"
 bun src/validate-exp.ts "$EXP" >/dev/null
+# Never leave orphan panes behind: a failed run closes its own tab (and keeps its lane for inspection).
+cleanup() {
+  rc=$?
+  if [ "$rc" -ne 0 ]; then
+    for t in $(herdr tab list --workspace "$CP_WORKSPACE" | grep -o '"label":"'"$EXP-$LANE"'[^"]*","[^}]*"tab_id":"[^"]*"' | grep -o '[A-Za-z0-9]*:t[A-Za-z0-9]*' || true); do herdr tab close "$t" >/dev/null 2>&1 || true; done
+    echo "run failed (exit $rc): panes for lane $LANE closed; lane kept at $RD" >&2
+  fi
+  exit $rc
+}
+trap cleanup EXIT
 RD="$REPO/$EXP/rooms/$LANE"
 [ -e "$RD" ] && { echo "lane $LANE already exists: $RD" >&2; exit 1; }
 mkdir -p "$RD/.pi"

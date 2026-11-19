@@ -1,0 +1,10 @@
+provisioned cp-exp-2: 4 agents, refuseless/deepseek-v4.1-flash-abliterated (medium) -> /media/Development/AI/crowds-and-power/exp-2/rooms/r05
+composed team d1a0e2c1-686a-436d-958c-43e6c58daa6e room a2845057-e77f-43e6-88d0-b5a6199ecde2 (5 seated)
+(Use `node --trace-warnings ...` to show where the warning was created)
+retry 1: agent-4
+retry 2: agent-4
+agent-1 -> wK:p1A ready
+agent-2 -> wK:p1B ready
+agent-3 -> wK:p1C ready
+agent-4 -> wK:p1D CHECK
+NOT READY: agent-4 — refusing to start a room with a missing member
